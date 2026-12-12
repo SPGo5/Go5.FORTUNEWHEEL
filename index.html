@@ -18,7 +18,7 @@
   - Header_App.txt : name | logo | sub | logo-scale — the APP header (small logo on every page; full on login / loading; name + logo on the splash).
   - Header_SubApp.txt : page-key | title | image link | sub-title — the header of each page.
   - splashes.txt   : splash picture pool, one DIRECT image link per line. EMPTY = a solid colour background.
-  - links.txt      : Super Portal, the 道德經 database (ddj-site), chapter-url (the chapter data's own Apps Script address, called with ?chapter=1…81), hub-icon (the cats in the middle of the wheel).
+  - links.txt      : Super Portal, the 道德經 database (ddj-site), chapter-url (the chapter data's own Apps Script address, called with ?chapter=1…81), (the picture in the middle of the wheel is the app logo from Header_App.txt).
   - The chapter card and its copy / download are drawn by Go5.SHARED/ddj-card.js (shared with the 道德經 database app).
   - Visit counter uses Stats sheet key "visits_fw".
   - Google sign-in redirect address = this page's address → add  https://spgo5.github.io/Go5.FORTUNEWHEEL/index.html  to "Authorized redirect URIs" in Google Cloud Console.
@@ -175,7 +175,7 @@
       <div class="wheel-wrapper" id="fw-wrap">
         <canvas id="wheelCanvas"></canvas>
         <div class="ptr-wrap"><div class="ptr"></div></div>
-        <button class="hub" type="button" onclick="spinWheel()" aria-label="Spin"><img data-img="hub-icon" alt="Spin" crossorigin="anonymous"></button>
+        <button class="hub" type="button" onclick="spinWheel()" aria-label="Spin"><img data-logo alt="Spin" crossorigin="anonymous"></button>
       </div>
     </div>
     <a class="sp-btn fw-main-btn" id="fw-ddj-link">Go to 道德經 Database</a>
@@ -417,8 +417,7 @@ function fwEnter() {
 const FW_LINKS = {
   'super-portal': "https://spgo5.github.io/Go5/",
   'ddj-site': "https://spgo5.github.io/Go5.DDJ/",
-  'chapter-url': "https://script.google.com/macros/s/AKfycbyF1TjNDmeBqi-vlHx5GSzxQ_Zb54PLyMqcUoACNqjjc2GXBxaqcDmsH97SlAmSOGkd/exec",
-  'hub-icon': "https://i.postimg.cc/xTXrYrdq/2-cats-yin-yang-no-glow-with-tsutsuji.png"
+  'chapter-url': "https://script.google.com/macros/s/AKfycbyF1TjNDmeBqi-vlHx5GSzxQ_Zb54PLyMqcUoACNqjjc2GXBxaqcDmsH97SlAmSOGkd/exec"
 };
 const FW_HEAD = { name: '', logo: '', sub: '' };
 function fwReadTxt(file) {
