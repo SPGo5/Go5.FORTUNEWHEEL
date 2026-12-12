@@ -1,488 +1,277 @@
+<!-- === FILE: Fortune Wheel FUKUBIKI  |  REPO: Go5.FORTUNEWHEEL  |  upload it as "index.html" in that repo === -->
+<!--
+  ════════════════════════════════════════════════════════════
+  Fortune Wheel FUKUBIKI — SPGo PORTAL — DESIGN SYSTEM RULES FOR CLAUDE
+  ════════════════════════════════════════════════════════════
+  Independent app (repo Go5.FORTUNEWHEEL). Part of the SPGo design system, sibling of GYO, Kosame DSS, Kami, 2Hs.
+  READ FIRST: https://spgo5.github.io/Go5.SHARED/SPGO-DESIGN-RULES.txt  (all rules + the catalogue of shared parts)
+  Shared design (colours, fonts, buttons, pop-ups, date picker, header, footer, text roles):
+    https://spgo5.github.io/Go5.SHARED/spgo-core.css   spgo-core.js   spgo-extras.js
+  RULES (short):
+  1. Pressable = class "sp-btn" (choices = "sp-btn sp-choice"). Never restyle buttons locally; override colours only (--btn-*) with the comment "OVERRIDE of the shared pressable-button rule".
+  2. Three text roles: sp-hint (instructions, red if it is a warning = sp-warn), sp-status (loading / errors / empty), sp-hand (handwritten content). Never set those fonts locally.
+  3. HEADER = <div class="sp-header"> (texts / logo from app-header.txt). FOOTER = <div class="sp-footer" data-stat="visits_fw">. POP-UP = .sp-pop / .sp-pop-card / .sp-pop-x.
+  4. Spacing = .sp-blocks / .sp-block. Information is never boxed. Red only for the exit button and warnings.
+  5. NEVER redeclare spgo-core.js globals with let/const/var. NEVER call updateProfileCorner() inside setHomeState().
+  6. Every external link / picture lives in a txt file next to this page, never in the code.
+  TXT FILES NEXT TO THIS PAGE (edit these, not the html):
+  - app-header.txt : name | logo | sub | logo-scale — what the standard header shows (also the name / logo on the splash).
+  - splashes.txt   : splash picture pool, one DIRECT image link per line. EMPTY = a solid colour background.
+  - links.txt      : Super Portal, the 道德經 database (ddj-site), chapter-url (the chapter data's own Apps Script address, called with ?chapter=1…81), hub-icon (the cats in the middle of the wheel).
+  - The chapter card and its copy / download are drawn by Go5.SHARED/ddj-card.js (shared with the 道德經 database app).
+  - Visit counter uses Stats sheet key "visits_fw".
+  - Google sign-in redirect address = this page's address → add  https://spgo5.github.io/Go5.FORTUNEWHEEL/index.html  to "Authorized redirect URIs" in Google Cloud Console.
+  ════════════════════════════════════════════════════════════
+-->
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
-<title>Fortune Wheel FUKUBIKI (Tsutsuji)</title>
-<link rel="manifest" href="manifest.json">
-<link rel="icon" type="image/png" href="https://i.postimg.cc/GpsdQNs4/FW-Yin-Yang-Cats-w-Tsutsuji-Portal-Favicon.png">
-<link rel="apple-touch-icon" href="https://i.postimg.cc/rmmC2Gj5/2-cats-yin-yang-glow-green-linear-255-200.png">
-<meta name="theme-color" content="#000073">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600;1,700&family=Klee+One&family=Shalimar&family=Crimson+Pro:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
-
-<link rel="stylesheet" href="https://spgo5.github.io/Go5.SHARED/spgo-core.css">
-
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="only light">
+  <meta name="darkreader-lock">
+  <meta name="theme-color" content="#00004a">
+  <link rel="manifest" href="manifest.json">
+  <title>Fortune Wheel FUKUBIKI · SPGo</title>
+  <meta name="apple-mobile-web-app-title" content="Fortune Wheel FUKUBIKI">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="application-name" content="Fortune Wheel FUKUBIKI">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Crimson+Pro:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,700;1,300&family=Klee+One&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Corinthia&display=swap" rel="stylesheet">
+  <meta property="og:title" content="Fortune Wheel FUKUBIKI · SPGo">
+  <meta property="og:description" content="Fortune Wheel — spin for a chapter of the Tao Te Ching (道德經).">
+  <meta property="og:image" content="https://i.postimg.cc/rmmC2Gj5/2-cats-yin-yang-glow-green-linear-255-200.png">
+  <meta property="og:type" content="website">
+  <link rel="icon" type="image/png" href="https://i.postimg.cc/rmmC2Gj5/2-cats-yin-yang-glow-green-linear-255-200.png">
+  <link rel="apple-touch-icon" href="https://i.postimg.cc/rmmC2Gj5/2-cats-yin-yang-glow-green-linear-255-200.png">
+  <link rel="stylesheet" href="https://spgo5.github.io/Go5.SHARED/spgo-core.css">
 <style>
-:root {
-  --bg:#000073; --gold:#CBFFC0; --gold-l:#8FD9A0; --red:#c0392b;
-  --no:#ccff00; --zh:#ffff00; --hv:#E0B0FF; --en:#CBFFC0;
-  --lcol:52px;
-  --card-w:520px;
-  --sky:#00BFFF;
-  --navy:#000073;
-  --navy-dark:#00004a;
-}
-*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
-html,body{
-  height:100%;
-  font-family:'Cormorant Garamond',serif;
-  background:var(--bg);
-  background-image:
-    radial-gradient(ellipse at 30% 10%,rgba(0,0,180,.4) 0%,transparent 55%),
-    radial-gradient(ellipse at 70% 90%,rgba(0,0,120,.3) 0%,transparent 55%);
-  overflow-x:hidden;
-}
+/* ── Fortune Wheel FUKUBIKI-specific CSS only (everything else is shared) ── */
+#logout-popup button.btn-blue { border-color: rgba(0,191,255,0.4); color: rgba(0,191,255,0.85); }
+#screen-fw-login { background: linear-gradient(180deg, #000073 0%, #00004a 100%); justify-content: center; padding: 40px 24px; text-align: center; }
 
-/* ══ PROFILE CORNER ══ */
-#profile-corner{
-  position:fixed;top:12px;right:14px;z-index:9999;
-  display:none;flex-direction:column;align-items:center;
-  cursor:pointer;-webkit-tap-highlight-color:transparent;
+/* Fortune Wheel-specific parts (everything else is shared) */
+.fw-main-btn { padding: 12px 28px; font-family: 'Cinzel', serif; font-size: 13px; letter-spacing: 0.1em; text-decoration: none; text-align: center; margin: 0 auto; }
+.fw-small-btn { padding: 12px 10px; font-family: 'Cinzel', serif; font-size: 11px; letter-spacing: 0.08em; width: 100%; text-align: center; }
+.fw-desc { font-family: 'Crimson Pro', serif; font-size: 11px; font-style: italic; letter-spacing: 0; opacity: 0.8; }
+.fw-rng-status { min-height: 26px; }
+.wheel-wrapper { position: relative; margin-top: 18px; width: 100%; max-width: 420px; aspect-ratio: 1 / 1; overflow: visible; }
+.wheel-wrapper::before { content: ''; position: absolute; inset: -9px; border-radius: 50%; background: conic-gradient(#CBFFC0 0deg, #8FD9A0 45deg, #CBFFC0 90deg, #8FD9A0 135deg, #CBFFC0 180deg, #8FD9A0 225deg, #CBFFC0 270deg, #8FD9A0 315deg, #CBFFC0 360deg); }
+.wheel-wrapper::after { content: ''; position: absolute; inset: -4px; border-radius: 50%; background: #000073; z-index: 1; }
+#wheelCanvas { position: relative; z-index: 2; border-radius: 50%; box-shadow: 0 8px 40px rgba(0,0,0,.5), 0 0 30px rgba(0,0,180,.4); display: block; width: 100%; height: 100%; }
+.ptr-wrap { position: absolute; top: -16px; left: 50%; transform: translateX(-50%); z-index: 10; }
+.ptr { width: 0; height: 0; border-left: 13px solid transparent; border-right: 13px solid transparent; border-top: 30px solid #ccff00; filter: drop-shadow(0 3px 10px rgba(204,255,0,.7)); }   /* lime, never red (red is only for exit / warnings) */
+.hub { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 26%; aspect-ratio: 1 / 1; padding: 0; background: none; border: none; z-index: 20; cursor: pointer; overflow: visible; animation: hubPulse 2.4s ease-in-out infinite; }
+.hub img { width: 100%; height: 100%; object-fit: contain; display: block; }
+@keyframes hubPulse {
+  0%, 100% { filter: drop-shadow(0 0 8px rgba(203,255,192,0.7)) drop-shadow(0 0 16px rgba(203,255,192,0.4)); transform: translate(-50%, -50%) scale(1); }
+  50% { filter: drop-shadow(0 0 18px rgba(203,255,192,1)) drop-shadow(0 0 35px rgba(203,255,192,0.75)); transform: translate(-50%, -50%) scale(1.05); }
 }
-#profile-corner img{
-  width:36px;height:36px;border-radius:50%;object-fit:cover;
-  border:2px solid rgba(0,191,255,0.5);
-  box-shadow:0 0 10px rgba(0,191,255,0.3);
-}
-#profile-corner-code{
-  font-family:'Cinzel',serif;font-size:9px;letter-spacing:0.08em;
-  color:rgba(0,191,255,0.7);margin-top:3px;
-  max-width:50px;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
-}
+.fw-actions { display: flex; gap: 10px; width: 100%; max-width: 420px; }
+.fw-act { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.fw-confirm { opacity: 0; transition: opacity 0.3s; height: 16px; margin: 0; }
+.fw-pop-choices { display: flex; flex-direction: column; align-items: center; gap: 8px; margin-top: 16px; }
 
-/* ══ SCREEN SYSTEM ══ */
-.screen{
-  display:none;position:fixed;inset:0;
-  flex-direction:column;align-items:center;
-  overflow-y:auto;overflow-x:hidden;
-}
-.screen.active{display:flex;}
-
-/* ══ LOGIN SCREEN ══ */
-#screen-fw-login{
-  background:linear-gradient(180deg,#000073 0%,#00004a 100%);
-  min-height:100dvh;justify-content:center;
-  padding:40px 24px;text-align:center;
-}
-.fw-login-card{
-  display:flex;flex-direction:column;align-items:center;gap:0;
-}
-
-/* ══ VERIFYING SCREEN ══ */
-#screen-fw-verify{
-  background:linear-gradient(180deg,#000073,#00004a);
-  min-height:100dvh;justify-content:center;align-items:center;gap:20px;
-}
-
-/* ══ SPLASH SCREEN ══ */
-#screen-fw-splash{
-  background:linear-gradient(180deg,#000073 0%,#00004a 100%);
-  min-height:100dvh;justify-content:center;align-items:center;
-  padding:40px 24px;text-align:center;gap:0;
-}
-
-/* ══ WHEEL SCREEN ══ */
-#screen-fw-wheel{
-  background:var(--bg);
-  background-image:
-    radial-gradient(ellipse at 30% 10%,rgba(0,0,180,.4) 0%,transparent 55%),
-    radial-gradient(ellipse at 70% 90%,rgba(0,0,120,.3) 0%,transparent 55%);
-  min-height:100dvh;
-}
-.wheel-page{display:flex;flex-direction:column;align-items:center;padding-bottom:60px;min-height:100%;}
-.header{text-align:center;padding:36px 20px 16px;}
-.header::before{content:'☯';display:block;font-size:32px;color:var(--gold);margin-bottom:6px;animation:spin 24s linear infinite;filter:drop-shadow(0 0 8px rgba(203,255,192,.8));}
-@keyframes spin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
-.hdr-zh{font-family:'Klee One',cursive;font-size:clamp(28px,6vw,50px);color:#ffffff;letter-spacing:.2em;text-shadow:0 0 18px rgba(255,255,255,.4),0 0 40px rgba(255,255,255,.2);}
-.hdr-en{font-family:'Cinzel',serif;font-style:normal;font-size:clamp(11px,2vw,15px);color:rgba(255,255,255,0.4);letter-spacing:.15em;margin-top:6px;}
-.divider{width:140px;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);margin:16px auto;}
-.wheel-section{display:flex;flex-direction:column;align-items:center;gap:20px;padding:0 20px 20px;width:100%;}
-.wheel-wrapper{position:relative;width:min(500px,94vw);height:min(500px,94vw);overflow:visible;}
-.wheel-wrapper::before{content:'';position:absolute;inset:-9px;border-radius:50%;background:conic-gradient(#CBFFC0 0deg,#8FD9A0 45deg,#CBFFC0 90deg,#8FD9A0 135deg,#CBFFC0 180deg,#8FD9A0 225deg,#CBFFC0 270deg,#8FD9A0 315deg,#CBFFC0 360deg);z-index:0;filter:drop-shadow(0 0 10px rgba(203,255,192,.6));}
-.wheel-wrapper::after{content:'';position:absolute;inset:-4px;border-radius:50%;background:var(--bg);z-index:1;}
-#wheelCanvas{position:relative;z-index:2;border-radius:50%;box-shadow:0 8px 40px rgba(0,0,0,.5),0 0 30px rgba(0,0,180,.4);display:block;}
-.ptr-wrap{position:absolute;top:-16px;left:50%;transform:translateX(-50%);z-index:10;}
-.ptr{width:0;height:0;border-left:13px solid transparent;border-right:13px solid transparent;border-top:30px solid var(--red);filter:drop-shadow(0 3px 10px rgba(192,57,43,.8));}
-.hub{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:110px;height:110px;border-radius:0;background:none;border:none;z-index:20;cursor:pointer;overflow:visible;animation:hubPulse 4s ease-in-out infinite;}
-.hub img{width:100%;height:100%;object-fit:contain;display:block;background:transparent;border-radius:0;}
-@keyframes hubPulse{
-  0%,100%{filter:drop-shadow(0 0 8px rgba(203,255,192,0.7)) drop-shadow(0 0 16px rgba(203,255,192,0.4));transform:translate(-50%,-50%) scale(1);}
-  50%{filter:drop-shadow(0 0 18px rgba(203,255,192,1)) drop-shadow(0 0 35px rgba(203,255,192,0.75));transform:translate(-50%,-50%) scale(1.05);}
-}
-.kw-methods {
-  display: flex;
-  gap: 12px;
-  width: 100%;
-  max-width: 420px;
-  margin-bottom: 16px;
-}
-.kw-method-card {
-  flex: 1;
-  background: #ffffff;
-  border: 1.5px solid #ffffff;
-  border-radius: 12px;
-  padding: 14px 4px;
-  cursor: pointer;
-  text-align: center;
-  transition: border-color 0.2s, background 0.2s, box-shadow 0.2s, transform 0.2s;
-  min-width: 0;
-}
-.kw-method-card:hover { background: #e8e8f5; }
-.kw-method-card.active {
-  border: 2.5px solid #000073;
-  background: #e8e8f5;
-  box-shadow: 0 0 0 3px rgba(0,0,115,0.3), 0 0 18px rgba(0,100,255,0.5), inset 0 2px 6px rgba(0,0,0,0.15);
-  transform: scale(1.06);
-  animation: kwMethodGlow 1.4s ease-in-out infinite alternate;
-}
-@keyframes kwMethodGlow {
-  from { box-shadow: 0 0 0 3px rgba(0,0,115,0.2), 0 0 12px rgba(0,100,255,0.35); }
-  to   { box-shadow: 0 0 0 4px rgba(0,0,115,0.4), 0 0 28px rgba(0,100,255,0.7); }
-}
-.kw-method-card:not(.active) { opacity: 0.55; transform: scale(1); }
-.kw-method-icon { font-size: 22px; display: block; margin-bottom: 4px; }
-.kw-method-name {
-  font-family: 'Cinzel', serif;
-  font-size: clamp(11px, 3vw, 18px);
-  font-weight: 700;
-  display: block;
-  color: #000073;
-  margin-bottom: 3px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.kw-method-desc { font-size: clamp(9px, 2.5vw, 13px); font-style: italic; color: #000073; }
-.kw-status { font-size: 14px; font-style: italic; color: #a09888; min-height: 20px; text-align: center; }
-
-
-/* ══ ANU popup ══ */
-.anu-pop{display:none;position:fixed;inset:0;z-index:1000;background:rgba(0,0,40,.88);backdrop-filter:blur(6px);align-items:center;justify-content:center;}
-.anu-pop.visible{display:flex;}
-.pop-box{background:linear-gradient(135deg,#00005a,#000073);border:1px solid var(--gold);border-radius:8px;padding:32px 36px;max-width:420px;width:90%;text-align:center;}
-.pop-box h3{font-family:'Cinzel',serif;font-size:18px;color:var(--zh);margin-bottom:10px;}
-.pop-box p{font-family:'Crimson Pro',serif;font-size:15px;color:var(--en);margin-bottom:24px;line-height:1.6;}
-.pop-choices{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;}
-.pop-choice{font-family:'Cinzel',serif;font-size:13px;color:var(--gold);background:rgba(0,0,80,.8);border:1.5px solid var(--gold);border-radius:24px;padding:10px 22px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;}
-.pop-choice:hover{background:rgba(0,0,120,.9);}
-.pop-rec{font-family:'Crimson Pro',serif;font-style:italic;font-size:11px;color:#ff6b6b;}
-
-/* ══ CHAPTER SCREEN ══ */
-#screen-fw-chapter{
-  background:var(--bg);
-  background-image:radial-gradient(ellipse at 30% 10%,rgba(0,0,180,.4) 0%,transparent 55%),radial-gradient(ellipse at 70% 90%,rgba(0,0,120,.3) 0%,transparent 55%);
-  min-height:100dvh;
-}
-.ch-page{min-height:100%;display:flex;flex-direction:column;}
-.ch-topbar{
-  position:sticky;top:0;z-index:50;
-  display:flex;align-items:center;justify-content:space-between;
-  padding:12px 16px;
-  background:rgba(0,0,50,.92);backdrop-filter:blur(8px);
-  border-bottom:1px solid rgba(203,255,192,.25);flex-shrink:0;
-}
-.ch-back-btn{
-  font-family:'Cinzel',serif;font-size:13px;color:var(--sky);cursor:pointer;
-  display:flex;align-items:center;gap:6px;background:none;border:none;
-  letter-spacing:.05em;
-}
-.ch-back-btn::before{content:'‹';font-size:22px;line-height:1;}
-.ch-back-btn:hover{color:#fff;}
-
-.ch-scroll{flex:1;padding:28px 20px 48px;display:flex;justify-content:center;align-items:flex-start;}
-
-/* ══ EXPORT CARD — now handled by ddj-card.js ══ */
-
-/* Copy/image confirm feedback */
-.action-confirm{font-size:11px;color:rgba(255,255,255,0.6);font-style:italic;opacity:0;transition:opacity 0.3s;height:16px;text-align:center;}
-
-/* portal footer */
-.portal-footer{margin-top:60px;width:100%;max-width:420px;padding:16px 0;border-top:1px solid rgba(255,255,255,0.06);text-align:center;}
-.footer-credit{font-size:11px;color:rgba(255,255,255,.25);font-style:italic;line-height:1.8;}
-.footer-credit strong{color:rgba(0,191,255,.5);font-style:normal;font-weight:400;}
-.footer-copy{font-family:'Cinzel',serif;font-size:10px;letter-spacing:.1em;color:rgba(255,255,255,.2);margin-top:4px;}
-
-/* spgo-core loading animation helpers */
-@keyframes verifyPulse{
-  0%,100%{opacity:.7;transform:scale(1);filter:drop-shadow(0 0 14px rgba(0,191,255,.5));}
-  50%{opacity:1;transform:scale(1.08);filter:drop-shadow(0 0 28px rgba(0,191,255,.9));}
-}
-.sp-loading-img{animation:verifyPulse 1.6s ease-in-out infinite;}
-.sp-loading{font-family:'Cinzel',serif;font-style:italic;font-size:15px;color:#ccff00;animation:haircutPulse 1.2s ease-in-out infinite;text-align:center;}
-@keyframes haircutPulse{0%,100%{opacity:1;}50%{opacity:.3;}}
-
-button:active,[onclick]:active{opacity:.75!important;transform:scale(0.96)!important;transition:opacity .08s,transform .08s!important;}
-.hub:active{opacity:1!important;transform:translate(-50%,-50%) scale(0.93)!important;transition:transform .1s ease!important;animation-play-state:paused!important;filter:drop-shadow(0 0 8px rgba(203,255,192,0.5))!important;}
 </style>
 </head>
 <body>
 
-<!-- ══ PROFILE CORNER ══ -->
+<!-- Profile pic corner -->
 <div id="profile-corner" onclick="toggleLogoutPopup()">
   <img id="profile-corner-img" src="" alt="">
   <div id="profile-corner-code"></div>
 </div>
-
-<!-- ══ LOGOUT POPUP ══ -->
-<div id="logout-popup" style="display:none;position:fixed;top:60px;right:10px;z-index:9999;background:rgba(0,0,60,0.97);border:1px solid rgba(0,191,255,0.35);border-radius:12px;padding:14px 18px;flex-direction:column;gap:10px;box-shadow:0 8px 24px rgba(0,0,0,0.5);min-width:160px;">
-  <button onclick="showProfilePicUploader()" style="background:none;border:1px solid rgba(0,191,255,0.4);color:rgba(0,191,255,0.85);font-family:'Cinzel',serif;font-size:11px;letter-spacing:0.08em;padding:10px 14px;border-radius:8px;cursor:pointer;text-align:left;">👤 Change profile pic</button>
-  <button onclick="useDefaultProfilePic()" style="background:none;border:1px solid rgba(0,191,255,0.3);color:rgba(0,191,255,0.65);font-family:'Cinzel',serif;font-size:11px;letter-spacing:0.08em;padding:10px 14px;border-radius:8px;cursor:pointer;text-align:left;">👤 Use default profile pic</button>
-  <button onclick="doLogout()" style="background:none;border:1px solid rgba(255,80,80,0.5);color:rgba(255,150,150,0.9);font-family:'Cinzel',serif;font-size:12px;letter-spacing:0.1em;padding:10px 14px;border-radius:8px;cursor:pointer;">⟵ Log out</button>
+<div id="logout-popup">
+  <button class="btn-blue" onclick="showProfilePicUploader()">👤 Change profile pic</button>
+  <button class="btn-blue" onclick="useDefaultProfilePic()">👤 Use default profile pic</button>
+  <button onclick="doLogout()">⟵ Log out</button>
 </div>
 
-<!-- ══ PROFILE PIC UPLOADER MODAL ══ -->
-<div id="profile-pic-modal" style="display:none;position:fixed;inset:0;z-index:99999;background:rgba(0,0,40,0.92);flex-direction:column;align-items:center;justify-content:center;padding:24px;">
-  <div style="background:#000073;border:1px solid rgba(0,191,255,0.3);border-radius:16px;padding:24px;width:100%;max-width:380px;display:flex;flex-direction:column;align-items:center;gap:16px;">
-    <div style="font-family:'Cinzel',serif;font-size:14px;color:var(--sky);letter-spacing:0.12em;">Change Profile Pic</div>
-    <div style="font-family:'Crimson Pro',serif;font-size:12px;font-style:italic;color:rgba(255,100,100,0.8);text-align:center;">Replacing this photo permanently deletes it. There's no profile album like Facebook.</div>
-    <div id="ppu-step1" style="width:100%;display:flex;flex-direction:column;align-items:center;gap:12px;">
-      <label style="width:100%;padding:14px;background:rgba(0,191,255,0.1);border:1px dashed rgba(0,191,255,0.4);border-radius:10px;text-align:center;cursor:pointer;font-family:'Crimson Pro',serif;font-size:14px;color:#00BFFF;">
+<!-- Profile Pic Uploader Modal -->
+<div id="profile-pic-modal" style="display:none; position:fixed; inset:0; z-index:99999; background:rgba(0,0,40,0.92); flex-direction:column; align-items:center; justify-content:center; padding:24px;">
+  <div style="background:#000073; border:1px solid rgba(0,191,255,0.3); border-radius:16px; padding:24px; width:100%; max-width:380px; display:flex; flex-direction:column; align-items:center; gap:16px;">
+    <div style="font-family:'Cinzel',serif; font-size:14px; color:var(--sky,#00BFFF); letter-spacing:0.12em;">Change Profile Pic</div>
+    <div class="sp-hint sp-warn" style="margin:0;">Replacing this photo permanently deletes it. There's no profile album like Facebook.</div>
+    <div id="ppu-step1" style="width:100%; display:flex; flex-direction:column; align-items:center; gap:12px;">
+      <label style="width:100%; padding:14px; background:rgba(0,191,255,0.1); border:1px dashed rgba(0,191,255,0.4); border-radius:10px; text-align:center; cursor:pointer; font-family:'Crimson Pro',serif; font-size:14px; color:#00BFFF;">
         📁 Pick a photo
         <input type="file" accept="image/*" id="ppu-file-input" style="display:none;" onchange="ppuFileChosen(this)">
       </label>
     </div>
-    <div id="ppu-step2" style="display:none;width:100%;flex-direction:column;align-items:center;gap:12px;">
-      <div style="font-family:'Crimson Pro',serif;font-size:12px;color:rgba(255,255,255,0.6);text-align:center;">Drag to reposition · Pinch or scroll to zoom</div>
-      <div style="font-family:'Crimson Pro',serif;font-size:11px;color:rgba(204,255,0,0.6);text-align:center;font-style:italic;margin-top:-6px;">Tap the circle to pick a different photo</div>
-      <div id="ppu-crop-wrap" style="position:relative;width:260px;height:260px;border-radius:50%;overflow:hidden;border:3px solid rgba(204,255,0,0.8);cursor:grab;touch-action:none;flex-shrink:0;" ondblclick="document.getElementById('ppu-file-input').click()">
-        <img id="ppu-img" style="position:absolute;transform-origin:top left;" draggable="false">
+    <div id="ppu-step2" style="display:none; width:100%; flex-direction:column; align-items:center; gap:12px;">
+      <div class="sp-hint" style="margin:0;">Drag to reposition · Pinch or scroll to zoom</div>
+      <div class="sp-hint" style="margin:-6px 0 0;">Tap the circle to pick a different photo</div>
+      <div id="ppu-crop-wrap" style="position:relative; width:260px; height:260px; border-radius:50%; overflow:hidden; border:3px solid rgba(204,255,0,0.8); cursor:grab; touch-action:none; flex-shrink:0;" ondblclick="document.getElementById('ppu-file-input').click()">
+        <img id="ppu-img" style="position:absolute; transform-origin:top left;" draggable="false">
       </div>
-      <div style="display:flex;gap:10px;width:100%;">
-        <button onclick="ppuZoom(-0.1)" style="flex:1;padding:10px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.2);color:white;border-radius:8px;font-size:18px;cursor:pointer;">−</button>
-        <button onclick="ppuZoom(0.1)" style="flex:1;padding:10px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.2);color:white;border-radius:8px;font-size:18px;cursor:pointer;">+</button>
+      <div style="display:flex; gap:10px; width:100%;">
+        <button onclick="ppuZoom(-0.1)" style="flex:1; padding:10px; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.2); color:white; border-radius:8px; font-size:18px; cursor:pointer;">−</button>
+        <button onclick="ppuZoom(0.1)" style="flex:1; padding:10px; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.2); color:white; border-radius:8px; font-size:18px; cursor:pointer;">+</button>
       </div>
-      <button id="ppu-fit-btn" onclick="ppuFitObject()" style="width:100%;padding:10px;background:rgba(204,255,0,0.12);border:1px solid rgba(204,255,0,0.5);color:#ccff00;border-radius:8px;font-family:'Cinzel',serif;font-size:12px;letter-spacing:0.1em;cursor:pointer;">⊡ Fit object inside circle</button>
-      <button onclick="ppuUpload()" id="ppu-upload-btn" style="width:100%;padding:14px;background:#00BFFF;color:#000073;font-family:'Cinzel',serif;font-size:13px;font-weight:700;border:none;border-radius:10px;cursor:pointer;letter-spacing:0.1em;">Save &amp; Upload</button>
-      <div id="ppu-status" style="font-family:'Crimson Pro',serif;font-size:13px;color:rgba(255,255,255,0.7);font-style:italic;text-align:center;min-height:20px;"></div>
+      <button id="ppu-fit-btn" onclick="ppuFitObject()" style="width:100%; padding:10px; background:rgba(204,255,0,0.12); border:1px solid rgba(204,255,0,0.5); color:#ccff00; border-radius:8px; font-family:'Cinzel',serif; font-size:12px; letter-spacing:0.1em; cursor:pointer;">⊡ Fit object inside circle</button>
+      <button onclick="ppuUpload()" id="ppu-upload-btn" style="width:100%; padding:14px; background:#00BFFF; color:#000073; font-family:'Cinzel',serif; font-size:13px; font-weight:700; border:none; border-radius:10px; cursor:pointer; letter-spacing:0.1em;">Save & Upload</button>
+      <div id="ppu-status" style="font-family:'Crimson Pro',serif; font-size:13px; color:rgba(255,255,255,0.7); font-style:italic; text-align:center; min-height:20px;"></div>
     </div>
-    <button onclick="closePpuModal()" style="background:none;border:none;color:rgba(255,255,255,0.4);font-family:'Cinzel',serif;font-size:11px;cursor:pointer;letter-spacing:0.1em;">✕ Cancel</button>
+    <button onclick="closePpuModal()" style="background:none; border:none; color:rgba(255,255,255,0.4); font-family:'Cinzel',serif; font-size:11px; cursor:pointer; letter-spacing:0.1em;">✕ Cancel</button>
   </div>
 </div>
 
 
-<!-- ══════════════════════════════════════
-     LOGIN SCREEN
-══════════════════════════════════════ -->
-<div id="screen-fw-login" class="screen active">
-  <div class="fw-login-card">
-    <div style="font-size:36px;margin-bottom:16px;filter:drop-shadow(0 0 12px rgba(203,255,192,.8));">☯</div>
-    <div style="font-family:'Klee One',cursive;font-size:28px;color:#ffffff;letter-spacing:.2em;text-shadow:0 0 14px rgba(255,255,255,.4);margin-bottom:6px;">道德經</div>
-    <div style="font-family:'Cinzel',serif;font-size:14px;color:var(--sky);letter-spacing:0.18em;margin-bottom:4px;">Fortune Wheel</div>
-    <div style="font-family:'Cinzel',serif;font-size:11px;color:rgba(255,255,255,0.35);letter-spacing:0.2em;margin-bottom:48px;">Fukubiki · H1.P1.T4</div>
-    <div onclick="startGoogleLogin()"
-      style="display:flex;align-items:center;justify-content:center;gap:12px;background:rgba(255,255,255,0.06);border:1px solid rgba(0,191,255,0.3);border-radius:16px;padding:14px 28px;cursor:pointer;max-width:320px;width:100%;transition:background .2s;">
-      <svg width="20" height="20" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
-      <span style="font-family:'Cinzel',serif;font-size:14px;color:white;letter-spacing:0.05em;">Sign in with Google</span>
+<!-- LOGIN -->
+<div id="screen-fw-login" class="screen active" data-screen-name="Login">
+  <div class="sp-header" data-header="app-header.txt" data-name="Fortune Wheel FUKUBIKI" data-logo="https://i.postimg.cc/rmmC2Gj5/2-cats-yin-yang-glow-green-linear-255-200.png" data-sub="道德經 · Tao Te Ching"></div>
+  <div class="card" onclick="startGoogleLogin()" style="max-width:320px;width:100%;justify-content:center;gap:12px;cursor:pointer;">
+    <svg width="20" height="20" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+    <span style="font-family:'Cinzel',serif;font-size:14px;color:white;">Sign in with Google</span>
+  </div>
+  <div class="card" onclick="guestLogin()" style="max-width:320px;width:100%;justify-content:center;gap:12px;cursor:pointer;margin-top:12px;">
+    <span style="font-size:20px;">👤</span>
+    <span style="font-family:'Cinzel',serif;font-size:14px;color:white;">Access as guest</span>
+  </div>
+  <div id="login-error-fw" class="sp-status" style="margin-top:16px;display:none;max-width:320px;text-align:center;"></div>
+  <div class="sp-footer" data-stat="visits_fw"></div>
+</div>
+
+<!-- VERIFYING -->
+<div id="screen-fw-verify" class="screen" style="justify-content:center;gap:20px;" data-screen-name="Verifying">
+  <img data-logo class="sp-loading-img" alt="" style="width:80px;height:auto;object-fit:contain;">
+  <div class="sp-loading">Loading…</div>
+</div>
+
+<!-- SPLASH (picture pool in splashes.txt; empty pool = solid colour) -->
+<div id="screen-fw-splash" class="screen" style="padding:0; position:relative; overflow:hidden;" data-screen-name="Fortune Wheel FUKUBIKI">
+  <div id="fw-splash-bg" class="sp-splash-bg" style="position:absolute; inset:0; z-index:0;"></div>
+  <div style="position:absolute; inset:0; background: rgba(0,0,50,0.45); z-index:1;"></div>
+  <div style="position:relative; z-index:2; display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:100dvh; padding: 40px 20px; text-align:center;" onclick="fwEnter()">
+    <div class="brand brand--lg" style="margin-bottom:30px;">
+      <div class="brand-title" data-brand-name>Fortune Wheel FUKUBIKI</div>
+      <img class="brand-logo" data-logo alt="">
+      <div class="brand-sub" data-brand-sub>道德經 · Tao Te Ching</div>
     </div>
-    <div id="login-error-fw" style="color:#ff8a80;font-family:'Crimson Pro',serif;font-size:13px;margin-top:16px;display:none;max-width:320px;text-align:center;"></div>
-    <div style="font-family:'Cinzel',serif;font-size:10px;font-style:italic;color:rgba(255,255,255,0.2);margin-top:56px;letter-spacing:0.1em;">Fortune Wheel · Fukubiki · SPGo</div>
+    <div class="sp-hint">Tap anywhere to enter</div>
   </div>
 </div>
 
-
-<!-- ══════════════════════════════════════
-     VERIFYING SCREEN
-══════════════════════════════════════ -->
-<div id="screen-fw-verify" class="screen" style="display:none;">
-  <div style="font-size:36px;filter:drop-shadow(0 0 14px rgba(203,255,192,.8));" class="sp-loading-img">☯</div>
-  <div class="sp-loading">Verifying…</div>
-</div>
-
-
-<!-- ══════════════════════════════════════
-     SPLASH SCREEN
-══════════════════════════════════════ -->
-<div id="screen-fw-splash" class="screen" style="display:none;" onclick="fwEnter()">
-  <div style="font-size:48px;margin-bottom:20px;filter:drop-shadow(0 0 16px rgba(203,255,192,.8));animation:spin 24s linear infinite;">☯</div>
-  <div style="font-family:'Klee One',cursive;font-size:44px;color:#ffffff;letter-spacing:.2em;text-shadow:0 0 18px rgba(255,255,255,.4),0 0 40px rgba(255,255,255,.2);margin-bottom:12px;">道德經</div>
-  <div style="font-family:'Cinzel',serif;font-size:15px;color:var(--sky);letter-spacing:0.2em;margin-bottom:8px;">Fortune Wheel</div>
-  <div style="font-family:'Crimson Pro',serif;font-style:italic;font-size:16px;color:rgba(255,245,220,0.7);margin-bottom:60px;">Tap anywhere to enter</div>
-  <div style="position:absolute;bottom:28px;text-align:center;">
-    <div style="font-family:'Cinzel',serif;font-size:11px;letter-spacing:0.15em;color:rgba(255,255,255,0.35);">VISITS</div>
-    <div id="fw-visit-count" style="font-family:'Cormorant Garamond',serif;font-size:22px;color:rgba(255,255,255,0.6);">—</div>
-  </div>
-</div>
-
-
-<!-- ══════════════════════════════════════
-     WHEEL SCREEN
-══════════════════════════════════════ -->
-<div id="screen-fw-wheel" class="screen" style="display:none;">
-  <div class="wheel-page">
-    <div class="header">
-      <div class="hdr-zh">道德經</div>
-      <div class="hdr-en">Tao Te Ching · Fortune Wheel</div>
-      <div class="divider"></div>
-    </div>
-    <div class="wheel-section">
-      <p style="font-size:14px;font-style:italic;color:#c8c0b0;text-align:center;margin-bottom:18px;">Choose your source of randomness</p>
-      <div class="kw-methods">
-        <div class="kw-method-card active" onclick="selectRNG('anu')" id="rng-anu">
-          <span class="kw-method-icon">⚛️</span>
-          <span class="kw-method-name">Quantum</span>
-          <span class="kw-method-desc">ANU vacuum</span>
-        </div>
-        <div class="kw-method-card" onclick="selectRNG('atm')" id="rng-atm">
-          <span class="kw-method-icon">🌩</span>
-          <span class="kw-method-name">Atm.</span>
-          <span class="kw-method-desc">Atmospheric noise</span>
-        </div>
-        <div class="kw-method-card" onclick="selectRNG('crypto')" id="rng-crypto">
-          <span class="kw-method-icon">🔐</span>
-          <span class="kw-method-name">Crypto</span>
-          <span class="kw-method-desc">Hardware entropy</span>
-        </div>
+<!-- WHEEL (home) -->
+<div id="screen-fw-wheel" class="screen sp-has-bg" data-screen-name="Fortune Wheel">
+  <div class="sp-page-bg"></div>
+  <div class="sp-page-bg-dim"></div>
+  <div class="inner-header"><button class="back-btn" type="button" onclick="fwToSuperPortal()">‹<span class="back-btn-label">Super Portal</span></button></div>
+  <div class="sp-header" data-header="app-header.txt" data-name="Fortune Wheel FUKUBIKI" data-logo="https://i.postimg.cc/rmmC2Gj5/2-cats-yin-yang-glow-green-linear-255-200.png" data-sub="道德經 · Tao Te Ching"></div>
+  <div class="sp-blocks">
+    <div class="sp-block">
+      <div class="sp-hint">Choose your source of randomness</div>
+      <div class="sp-choice-row" id="fw-rng-row">
+        <button class="sp-btn sp-choice sp-choice--tile is-on" type="button" id="rng-anu" onclick="selectRNG('anu')"><span style="font-size:22px;">⚛️</span><span>Quantum</span><span class="fw-desc">ANU vacuum</span></button>
+        <button class="sp-btn sp-choice sp-choice--tile" type="button" id="rng-atm" onclick="selectRNG('atm')"><span style="font-size:22px;">🌩</span><span>Atm.</span><span class="fw-desc">Atmospheric noise</span></button>
+        <button class="sp-btn sp-choice sp-choice--tile" type="button" id="rng-crypto" onclick="selectRNG('crypto')"><span style="font-size:22px;">🔐</span><span>Crypto</span><span class="fw-desc">Hardware entropy</span></button>
       </div>
-      <div class="kw-status" id="rngSt" style="margin-bottom:16px;"></div>
-      <p style="font-size:14px;font-style:italic;color:#c8c0b0;text-align:center;margin-bottom:14px;">Press the cats at the centre to spin the wheel</p>
-      <div class="wheel-wrapper">
+      <div class="sp-status fw-rng-status" id="rngSt"></div>
+    </div>
+    <div class="sp-block">
+      <div class="sp-hint">Press the cats at the centre to spin the wheel</div>
+      <div class="wheel-wrapper" id="fw-wrap">
         <canvas id="wheelCanvas"></canvas>
         <div class="ptr-wrap"><div class="ptr"></div></div>
-        <div class="hub" onclick="spinWheel()">
-          <img src="https://i.postimg.cc/xTXrYrdq/2-cats-yin-yang-no-glow-with-tsutsuji.png" alt="Spin" crossorigin="anonymous">
-        </div>
+        <button class="hub" type="button" onclick="spinWheel()" aria-label="Spin"><img data-img="hub-icon" alt="Spin" crossorigin="anonymous"></button>
       </div>
     </div>
+    <a class="sp-btn fw-main-btn" id="fw-ddj-link">Go to 道德經 Database</a>
+  </div>
+  <div class="sp-footer" data-stat="visits_fw"></div>
+</div>
 
-    <div style="margin-top:24px;margin-bottom:8px;text-align:center;">
-      <button onclick="window.location.href='https://spgo5.github.io/Go5.DDJ/'"
-        style="font-family:'Cinzel',serif;font-size:13px;letter-spacing:0.1em;
-               color:var(--green);background:rgba(0,0,80,0.7);
-               border:1.5px solid rgba(203,255,192,0.4);border-radius:24px;
-               padding:12px 28px;cursor:pointer;
-               transition:background .2s,border-color .2s,box-shadow .2s;">
-        Go to 道德經 Database
-      </button>
-    </div>
-
-    <div class="portal-footer">
-      <div class="footer-credit">Developed by <strong>Claude</strong> · Conceived &amp; directed by <strong>SPGo</strong></div>
-      <div class="footer-copy">© 2026 · SPGo · All rights reserved</div>
+<!-- CHAPTER -->
+<div id="screen-fw-chapter" class="screen sp-has-bg" data-screen-name="Chapter">
+  <div class="sp-page-bg"></div>
+  <div class="sp-page-bg-dim"></div>
+  <div class="inner-header"><button class="back-btn" type="button" onclick="fwGoBack()">‹<span class="back-btn-label">Wheel</span></button></div>
+  <div class="sp-header" data-home data-header="app-header.txt" data-name="Fortune Wheel FUKUBIKI" data-logo="https://i.postimg.cc/rmmC2Gj5/2-cats-yin-yang-glow-green-linear-255-200.png" data-sub="道德經 · Tao Te Ching"></div>
+  <div class="sp-blocks">
+    <div id="exportCard"></div>
+    <div class="fw-actions">
+      <div class="fw-act"><button class="sp-btn fw-small-btn" type="button" onclick="downloadCard()">Copy Result 📷</button><span class="sp-hint fw-confirm" id="fw-img-confirm">Downloaded!</span></div>
+      <div class="fw-act"><button class="sp-btn fw-small-btn" type="button" onclick="copyText()">Copy Result 📄</button><span class="sp-hint fw-confirm" id="fw-txt-confirm">Copied!</span></div>
     </div>
   </div>
+  <div class="sp-footer" data-stat="visits_fw"></div>
 </div>
-══════════════════════════════════════ -->
-<div id="screen-fw-chapter" class="screen" style="display:none;">
-  <div class="ch-page">
-    <div class="ch-topbar">
-      <button class="ch-back-btn" onclick="fwGoBack()"> Back</button>
-    </div>
-    <div class="ch-scroll">
-      <div id="exportCard"></div>
-    </div>
 
-    <div style="width:100%;height:1px;background:rgba(255,255,255,0.15);margin-bottom:16px;"></div>
-    <div style="display:flex;gap:10px;width:100%;max-width:520px;padding:0 20px;margin-bottom:2px;">
-      <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;">
-        <button onclick="downloadCard()" style="width:100%;padding:12px 8px;background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.25);color:white;font-family:'Cinzel',serif;font-size:11px;letter-spacing:0.08em;border-radius:10px;cursor:pointer;backdrop-filter:blur(4px);">Copy Result 📷</button>
-        <span id="fw-img-confirm" style="font-size:11px;color:rgba(255,255,255,0.6);font-style:italic;opacity:0;transition:opacity 0.3s;height:16px;">Downloaded!</span>
-      </div>
-      <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;">
-        <button onclick="copyText()" style="width:100%;padding:12px 8px;background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.25);color:white;font-family:'Cinzel',serif;font-size:11px;letter-spacing:0.08em;border-radius:10px;cursor:pointer;backdrop-filter:blur(4px);">Copy Result 📄</button>
-        <span id="fw-txt-confirm" style="font-size:11px;color:rgba(255,255,255,0.6);font-style:italic;opacity:0;transition:opacity 0.3s;height:16px;">Copied!</span>
-      </div>
-    </div>
-    <div style="width:100%;height:1px;background:rgba(255,255,255,0.15);margin:12px 0 16px;"></div>
-
-    <div class="portal-footer">
-      <div class="footer-credit">Developed by <strong>Claude</strong> · Conceived &amp; directed by <strong>SPGo</strong></div>
-      <div class="footer-copy">© 2026 · SPGo · All rights reserved</div>
+<!-- ANU unavailable: a choice is required, so this pop-up has no X and does not close by tapping outside -->
+<div class="sp-pop" id="anuPop">
+  <div class="sp-pop-card light-box sp-oracle-card">
+    <div class="sp-pop-title sp-status">⚛ ANU Quantum RNG unavailable</div>
+    <div class="sp-pop-text sp-status">The Australian National University quantum server could not be reached. Please choose your source of randomness to continue:</div>
+    <div class="fw-pop-choices">
+      <button class="sp-btn fw-small-btn" type="button" onclick="resolveANU('atm')">🌩 Atmospheric · Random.org</button>
+      <span class="sp-hint">Recommended</span>
+      <button class="sp-btn fw-small-btn" type="button" onclick="resolveANU('crypto')">🔒 Browser crypto</button>
     </div>
   </div>
 </div>
 
-
-<!-- ══ ANU popup ══ -->
-<div class="anu-pop" id="anuPop">
-  <div class="pop-box">
-    <h3>⚛ ANU Quantum RNG unavailable</h3>
-    <p>The Australian National University quantum server could not be reached. Please choose your entropy source to continue:</p>
-    <div class="pop-choices">
-      <div class="pop-choice" onclick="resolveANU('atm')">🌩 Atmospheric<br>Random.org<span class="pop-rec">(recommended)</span></div>
-      <div class="pop-choice" onclick="resolveANU('crypto')">🔒 Browser<br>Crypto</div>
-    </div>
-  </div>
-</div>
-
+<div id="fw-busy" class="sp-busy"><div class="sp-busy-text" id="fw-busy-text">Working</div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://spgo5.github.io/Go5.SHARED/ddj-card.js"></script>
 <script src="https://spgo5.github.io/Go5.SHARED/spgo-core.js"></script>
+<script src="https://spgo5.github.io/Go5.SHARED/spgo-extras.js"></script>
 <script>
 // ================================================================
-// 🔮 Fortune Wheel — Fukubiki · H1.P1.T4
+// Fortune Wheel FUKUBIKI
 // ================================================================
-// NOTE: GAS_URL, GOOGLE_CLIENT_ID, currentUser, currentUserName,
-// currentTier, isGuest, etc. are all declared in spgo-core.js.
-// Do NOT redeclare them here.
-
-// FW's own GAS endpoint (chapter data) — kept separate from main GAS_URL
-const FW_GAS_URL = 'https://script.google.com/macros/s/AKfycbyF1TjNDmeBqi-vlHx5GSzxQ_Zb54PLyMqcUoACNqjjc2GXBxaqcDmsH97SlAmSOGkd/exec';
-
-// FW state
-let spinning = false, curRot = 0, lastData = null, lastNum = null, lastSrc = '';
-
-// ── Screen navigation ──────────────────────────────────────────────
-function goTo(screenId) {
-  document.querySelectorAll('.screen').forEach(s => {
-    s.classList.remove('active');
-    s.style.display = 'none';
-  });
+function renderScreen(screenId) {
+  document.querySelectorAll('.screen').forEach(s => { s.classList.remove('active'); s.style.display = 'none'; });
   const el = document.getElementById(screenId);
   if (el) { el.style.display = 'flex'; el.classList.add('active'); window.scrollTo(0, 0); }
 }
-
-function fwEnter() { goTo('screen-fw-wheel'); resizeCv(); drawWheel(curRot); }
-
-function showChapterScreen() {
-  goTo('screen-fw-chapter');
+function goTo(screenId, _fromPopState) {
+  renderScreen(screenId);
+  if (!_fromPopState) {
+    try { history.pushState({ spgoScreen: screenId }, '', location.pathname + location.hash); } catch(e) {}
+  }
+}
+window.addEventListener('popstate', function(e) { if (e.state && e.state.spgoGuard) return; goTo((e.state && e.state.spgoScreen) || 'screen-fw-wheel', true); });
+// Back-button floor: launched on its own -> the app home is the last back destination; launched inside SPGo -> back may return to SPGo (shared system, spgo-extras.js)
+if (!(window.SPGo && SPGo.homeGuard && SPGo.homeGuard({ home: 'screen-fw-wheel' }))) {
+  try { history.replaceState({ spgoScreen: 'screen-fw-wheel' }, '', location.pathname + location.hash); } catch(e) {}
 }
 
-function fwGoBack() {
-  goTo('screen-fw-wheel');
-  resizeCv(); drawWheel(curRot);
+// ── JSONP helper (main backend, GAS_URL comes from spgo-core.js) ──
+function gasJsonp(params, onSuccess, onError, timeoutMs) {
+  const cbName = 'gasCB_' + Date.now() + '_' + Math.floor(Math.random()*9999);
+  const script = document.createElement('script');
+  const timer = setTimeout(() => { cleanup(); if (onError) onError('Timeout'); }, timeoutMs || 15000);
+  function cleanup() { clearTimeout(timer); delete window[cbName]; if (script.parentNode) script.parentNode.removeChild(script); }
+  window[cbName] = function(data) { cleanup(); onSuccess(data); };
+  script.onerror = function() { cleanup(); if (onError) onError('Script load failed'); };
+  document.head.appendChild(script);
+  script.src = GAS_URL + '?' + params + '&callback=' + cbName;
 }
 
-// Swipe right on chapter screen → back
-let _tx = 0, _ty = 0;
-document.addEventListener('touchstart', e => { _tx = e.touches[0].clientX; _ty = e.touches[0].clientY; }, { passive: true });
-document.addEventListener('touchend', e => {
-  const dx = e.changedTouches[0].clientX - _tx, dy = Math.abs(e.changedTouches[0].clientY - _ty);
-  if (Math.abs(dx) < 50 || dy > 80) return;
-  const onChapter = document.getElementById('screen-fw-chapter').classList.contains('active');
-  if (dx > 0 && onChapter) fwGoBack();
-}, { passive: true });
-
-// ── SPGo overrides ─────────────────────────────────────────────────
-function setHomeState() {
-  goTo('screen-fw-splash');
-  updateProfileCorner();
-  // load visit count
-  gasJsonp('action=ping&stat=visits_fw', function(data) {
-    const el = document.getElementById('fw-visit-count');
-    if (el && data.count !== undefined) el.textContent = data.count.toLocaleString();
-  }, function() {});
-}
-
+// ── Login ──
 function showLoginError(msg) {
   const el = document.getElementById('login-error-fw');
   if (el) { el.textContent = msg; el.style.display = 'block'; }
   goTo('screen-fw-login');
 }
+function showVerifying() { goTo('screen-fw-verify'); }
 
-function showVerifying() {
-  goTo('screen-fw-verify');
+// The Google OAuth redirect address is THIS page's address.
+// It must be listed under "Authorized redirect URIs" in Google Cloud Console.
+function fwRedirectUri() {
+  let p = window.location.pathname;
+  if (p.charAt(p.length - 1) === '/') p += 'index.html';
+  return window.location.origin + p;
 }
 
 function startGoogleLogin() {
   const el = document.getElementById('login-error-fw');
   if (el) el.style.display = 'none';
-  const redirectUri = window.location.origin + '/Go5.FORTUNEWHEEL/';
   const params = new URLSearchParams({
     client_id: GOOGLE_CLIENT_ID,
-    redirect_uri: redirectUri,
+    redirect_uri: fwRedirectUri(),
     response_type: 'token',
     scope: 'email profile',
     prompt: 'select_account'
@@ -490,13 +279,101 @@ function startGoogleLogin() {
   window.location.href = 'https://accounts.google.com/o/oauth2/v2/auth?' + params.toString();
 }
 
-// ── Logout helpers ─────────────────────────────────────────────────
+async function validateWithToken(token) {
+  showVerifying();
+  try {
+    const resp = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+      headers: { Authorization: 'Bearer ' + token }
+    });
+    if (!resp.ok) { showLoginError('Google userinfo failed: ' + resp.status); return; }
+    const info = await resp.json();
+    const email = info.email;
+    if (!email) { showLoginError('Could not get your email. Please try again.'); return; }
+
+    gasJsonp('action=validateEmail&email=' + encodeURIComponent(email), function(data) {
+      if (data.valid) {
+        currentUser = data.idCode || email;
+        currentUserName = data.name || data.idCode || email;
+        currentFsSubscriber = data.fsSubscriber === true;
+        currentHasPortal = data.hasPortal === true;
+        currentHasBara = data.hasBara === true;
+        currentTier = data.tier || 0;
+        isGuest = false;
+        try {
+          localStorage.setItem('go_saved_user', JSON.stringify({
+            user: currentUser, name: currentUserName,
+            fs: currentFsSubscriber, portal: currentHasPortal,
+            hasBara: currentHasBara, tier: currentTier,
+            email: email, savedAt: Date.now()
+          }));
+        } catch(e) {}
+        setHomeState();
+        updateProfileCorner();
+      } else {
+        showLoginError('Your account (' + email + ') is not registered.');
+      }
+    }, function(err) {
+      showLoginError('Backend (Apps Script) connection failed: ' + err);
+    });
+  } catch(e) {
+    showLoginError('Google userinfo request threw: ' + e.message);
+  }
+}
+
+function checkOAuthReturn() {
+  const hash = window.location.hash;
+  if (hash && hash.includes('access_token')) {
+    const params = new URLSearchParams(hash.substring(1));
+    const token = params.get('access_token');
+    if (token) {
+      history.replaceState({}, '', window.location.pathname);
+      validateWithToken(token);
+      return;
+    }
+  }
+  try {
+    const saved = localStorage.getItem('go_saved_user');
+    if (saved) {
+      const s = JSON.parse(saved);
+      const age = Date.now() - (s.savedAt || 0);
+      if (age < 30 * 24 * 3600 * 1000 && s.user && s.email) {
+        currentUser = s.user;
+        currentUserName = s.name || s.user;
+        currentFsSubscriber = !!s.fs;
+        currentHasPortal = !!s.portal;
+        currentHasBara = !!s.hasBara;
+        currentTier = s.tier || 0;
+        isGuest = false;
+        setHomeState();
+        updateProfileCorner();
+        return;
+      } else {
+        localStorage.removeItem('go_saved_user');
+      }
+    }
+  } catch(e) {}
+  goTo('screen-fw-login');
+}
+
+// ── Home state: splash first ──
+function setHomeState() { goTo('screen-fw-splash'); }
+
+// Guest: no Google sign-in, no saved session (a reload goes back to the login page)
+function guestLogin() {
+  isGuest = true;
+  currentUser = 'GUEST';
+  currentUserName = 'Guest';
+  currentTier = 0;
+  setHomeState();
+  updateProfileCorner();
+}
+
+// ── Logout ──
 function toggleLogoutPopup() {
   const popup = document.getElementById('logout-popup');
   if (!popup) return;
   popup.style.display = popup.style.display === 'flex' ? 'none' : 'flex';
 }
-
 function doLogout() {
   try { localStorage.removeItem('go_saved_user'); } catch(e) {}
   const popup = document.getElementById('logout-popup');
@@ -508,32 +385,124 @@ function doLogout() {
   goTo('screen-fw-login');
 }
 
+// Hooks that the shared core may call
+function applyTierGating() {}
+function applyFsSubscriberGating() {}
+function showIdInput() {}
+function loginWithId() {}
+function handleGoogleLogin() {}
+function initGoogleAuth() {}
+function getTimeGreeting() { const h = new Date().getHours(); return h<12?'Good morning':h<17?'Good afternoon':h<21?'Good evening':'Good night'; }
+
+// ── Full screen on entering (browser only; the installed app is already full screen) ──
+function fwIsApp() { if (document.fullscreenElement || document.webkitFullscreenElement) return false; return !!((window.matchMedia && window.matchMedia('(display-mode: fullscreen), (display-mode: standalone), (display-mode: minimal-ui)').matches) || navigator.standalone); }
+function fwFsOK() { const d = document; return !fwIsApp() && !!(d.fullscreenEnabled || d.webkitFullscreenEnabled); }
+function fwFsOn() { const d = document; return !!(d.fullscreenElement || d.webkitFullscreenElement); }
+function fwFsEnter() {
+  if (!fwFsOK() || fwFsOn()) return;
+  const e = document.documentElement;
+  try { const p = (e.requestFullscreen || e.webkitRequestFullscreen).call(e); if (p && p.catch) p.catch(function () {}); } catch (x) {}
+}
+function fwEnter() {
+  fwFsEnter();
+  // the splash / login entry is REPLACED by home (not stacked), so back from home never shows the splash again
+  renderScreen('screen-fw-wheel');
+  try { history.replaceState({ spgoScreen: 'screen-fw-wheel' }, '', location.pathname + location.hash); } catch(e) {}
+}
+
+// ================================================================
+// TXT FILES next to this page: links.txt (addresses + pictures) and app-header.txt (name / logo / sub)
+// ================================================================
+const FW_LINKS = {
+  'super-portal': "https://spgo5.github.io/Go5/",
+  'ddj-site': "https://spgo5.github.io/Go5.DDJ/",
+  'chapter-url': "https://script.google.com/macros/s/AKfycbyF1TjNDmeBqi-vlHx5GSzxQ_Zb54PLyMqcUoACNqjjc2GXBxaqcDmsH97SlAmSOGkd/exec",
+  'hub-icon': "https://i.postimg.cc/xTXrYrdq/2-cats-yin-yang-no-glow-with-tsutsuji.png"
+};
+const FW_HEAD = { name: '', logo: '', sub: '' };
+function fwReadTxt(file) {
+  return fetch(file, { cache: 'no-cache' }).then(function (r) { return r.ok ? r.text() : ''; }).catch(function () { return ''; });
+}
+function fwParseTxt(txt, fn) {
+  txt.split(/\r?\n/).forEach(function (l) {
+    l = l.replace(/^\uFEFF/, '').trim();
+    if (!l || l.charAt(0) === '#') return;
+    const p = l.indexOf('|'); if (p < 0) return;
+    fn(l.slice(0, p).trim().toLowerCase(), l.slice(p + 1).trim());
+  });
+}
+function fwApplyImages() {
+  document.querySelectorAll('img[data-img]').forEach(function (img) {
+    const u = FW_LINKS[img.getAttribute('data-img')];
+    if (u) { img.src = u; img.style.display = ''; } else { img.removeAttribute('src'); img.style.display = 'none'; }
+  });
+  document.querySelectorAll('img[data-logo]').forEach(function (img) {
+    if (FW_HEAD.logo) { img.src = FW_HEAD.logo; img.style.display = ''; } else { img.removeAttribute('src'); img.style.display = 'none'; }
+  });
+  document.querySelectorAll('[data-brand-name]').forEach(function (e) { if (FW_HEAD.name) e.textContent = FW_HEAD.name; });
+  document.querySelectorAll('[data-brand-sub]').forEach(function (e) { if (FW_HEAD.sub) e.textContent = FW_HEAD.sub; e.style.display = e.textContent ? '' : 'none'; });
+}
+function fwLoadTxt() {
+  const hd = document.querySelector('.sp-header');
+  FW_HEAD.name = hd ? hd.getAttribute('data-name') || '' : '';
+  FW_HEAD.logo = hd ? hd.getAttribute('data-logo') || '' : '';
+  FW_HEAD.sub  = hd ? hd.getAttribute('data-sub') || '' : '';
+  return Promise.all([fwReadTxt('links.txt'), fwReadTxt('app-header.txt')]).then(function (r) {
+    fwParseTxt(r[0], function (k, v) { if (k in FW_LINKS) FW_LINKS[k] = v; });
+    fwParseTxt(r[1], function (k, v) { if (k === 'name' || k === 'logo' || k === 'sub') FW_HEAD[k] = v; });
+    fwApplyImages();
+  });
+}
+function fwToSuperPortal() { if (FW_LINKS['super-portal']) location.href = FW_LINKS['super-portal']; }
+
 document.addEventListener('click', function(e) {
   const popup = document.getElementById('logout-popup');
   const corner = document.getElementById('profile-corner');
-  if (popup && popup.style.display === 'flex' && corner && !popup.contains(e.target) && !corner.contains(e.target)) {
-    popup.style.display = 'none';
-  }
+  if (popup && popup.style.display === 'flex' && corner && !popup.contains(e.target) && !corner.contains(e.target)) popup.style.display = 'none';
 });
+
+// busy overlay (shared .sp-busy)
+function fwBusyShow(t) { document.getElementById('fw-busy-text').textContent = t || 'Working'; document.getElementById('fw-busy').classList.add('show'); }
+function fwBusyHide() { document.getElementById('fw-busy').classList.remove('show'); }
+
+
+// ================================================================
+// FORTUNE WHEEL MODULE (chapter data: own Apps Script, address in links.txt key chapter-url; card + copy/download: Go5.SHARED/ddj-card.js)
+// ================================================================
+let spinning = false, curRot = 0, lastData = null, lastNum = null, lastSrc = '';
+function fwToSuperPortal() { if (FW_LINKS['super-portal']) location.href = FW_LINKS['super-portal']; }
+function fwGoBack() { goTo('screen-fw-wheel'); }
+// the wheel is drawn whenever its screen is shown
+const fwRenderScreen = renderScreen;
+renderScreen = function (id) { fwRenderScreen(id); if (id === 'screen-fw-wheel') { resizeCv(); drawWheel(curRot); } };
+
+// swipe right on the chapter screen = back
+let _tx = 0, _ty = 0;
+document.addEventListener('touchstart', e => { _tx = e.touches[0].clientX; _ty = e.touches[0].clientY; }, { passive: true });
+document.addEventListener('touchend', e => {
+  const dx = e.changedTouches[0].clientX - _tx, dy = Math.abs(e.changedTouches[0].clientY - _ty);
+  if (Math.abs(dx) < 50 || dy > 80) return;
+  if (dx > 0 && document.getElementById('screen-fw-chapter').classList.contains('active')) fwGoBack();
+}, { passive: true });
 
 // ── RNG ────────────────────────────────────────────────────────────
 let selRNG = 'anu', anuRes = null;
 
 function selectRNG(m) {
   selRNG = m;
-  document.querySelectorAll('.kw-method-card').forEach(c => c.classList.remove('active'));
-  document.getElementById('rng-' + m).classList.add('active');
+  document.querySelectorAll('#fw-rng-row .sp-choice').forEach(c => c.classList.remove('is-on'));
+  document.getElementById('rng-' + m).classList.add('is-on');
   const labels = { anu: '⚛️ Quantum (ANU) selected', atm: '🌩 Atmospheric selected', crypto: '🔐 Crypto selected' };
   document.getElementById('rngSt').textContent = labels[m] || '';
 }
 
 function resolveANU(c) {
-  document.getElementById('anuPop').classList.remove('visible');
+  document.getElementById('anuPop').style.display = 'none';
   selectRNG(c);
   if (anuRes) { anuRes(c); anuRes = null; }
 }
 
-function showANUPop() { return new Promise(r => { anuRes = r; document.getElementById('anuPop').classList.add('visible'); }); }
+function showANUPop() { return new Promise(r => { anuRes = r; document.getElementById('anuPop').style.display = 'flex'; }); }
 
 async function r81ANU() {
   const r = await fetch('https://qrng.anu.edu.au/API/jsonI.php?length=1&type=uint8', { signal: AbortSignal.timeout(5000) });
@@ -586,10 +555,10 @@ async function getRand() {
 }
 
 // ── Wheel canvas ───────────────────────────────────────────────────
-const cv = document.getElementById('wheelCanvas'), ctx = cv.getContext('2d');
+const cv = document.getElementById('wheelCanvas'), ctx = cv.getContext('2d');   // sized from its wrapper
 const NUM = 81, ARC = (2 * Math.PI) / NUM;
 
-function resizeCv() { const s = Math.min(500, window.innerWidth * .94); cv.width = s; cv.height = s; }
+function resizeCv() { const s = Math.round(document.getElementById('fw-wrap').clientWidth) || 360; cv.width = s; cv.height = s; }
 
 function drawWheel(rot) {
   const w = cv.width, cx = w / 2, R = w / 2 - 4;
@@ -660,7 +629,7 @@ async function spinWheel() {
 }
 
 async function fetchCh(n) {
-  const r = await fetch(`${FW_GAS_URL}?chapter=${n}`, { signal: AbortSignal.timeout(12000) });
+  const r = await fetch(`${FW_LINKS['chapter-url']}?chapter=${n}`, { signal: AbortSignal.timeout(12000) });
   if (!r.ok) throw new Error('fetch failed');
   const d = await r.json();
   if (!d.success) throw new Error(d.error || 'unknown');
@@ -693,17 +662,23 @@ async function copyText() {
   });
 }
 
-// ── Init ───────────────────────────────────────────────────────────
-window.addEventListener('resize', () => {
-  const onWheel = document.getElementById('screen-fw-wheel').classList.contains('active');
-  if (onWheel) { resizeCv(); drawWheel(curRot); }
-});
 
-if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', function() { checkOAuthReturn(); });
-} else {
+function showChapterScreen() { goTo('screen-fw-chapter'); }
+function render(data, src) { DDJCard.render(data, { containerId: 'exportCard', source: src }); }
+async function downloadCard() { await DDJCard.downloadCard(lastData, { containerId: 'exportCard', userId: currentUser || 'Go', prefix: 'FW', imgConfirmId: 'fw-img-confirm' }); }
+async function copyText() { await DDJCard.copyText(lastData, { source: lastSrc, txtConfirmId: 'fw-txt-confirm' }); }
+window.addEventListener('resize', () => { if (document.getElementById('screen-fw-wheel').classList.contains('active')) { resizeCv(); drawWheel(curRot); } });
+
+
+function fwStart() {
+
+  SPGo.splash({ list: 'splashes.txt', key: 'fw_last_splash', splash: 'fw-splash-bg' });   // empty splashes.txt = solid colour
+  SPGo.footer();
+  SPGo.header();
+  fwLoadTxt().then(function () { const dl = document.getElementById('fw-ddj-link'); if (dl) { if (FW_LINKS['ddj-site']) dl.href = FW_LINKS['ddj-site']; else dl.style.display = 'none'; } });
   checkOAuthReturn();
 }
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fwStart); else fwStart();
 </script>
 </body>
 </html>
