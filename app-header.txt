@@ -1,0 +1,9 @@
+# app-header.txt (Go5.FORTUNEWHEEL) — what the standard HEADER shows in this app (login, home, every screen) and the name / logo / line on the splash.
+# Header = app name, app logo, section name (fonts / sizes / colours are in Go5.SHARED/header.txt).
+# Format:   name | text      One line each. # = note. Keep the  |  . Logo = a DIRECT image link.
+# If a line is wrong or missing the page uses the built-in text, nothing breaks.
+name | Fortune Wheel FUKUBIKI
+logo | https://i.postimg.cc/rmmC2Gj5/2-cats-yin-yang-glow-green-linear-255-200.png
+sub | 道德經 · Tao Te Ching
+# Optional: logo size. 1 = standard (fills the header). 0.5 = half. Delete the line to go back to standard. Allowed: more than 0 and up to 1.5.
+# logo-scale | 1

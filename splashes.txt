@@ -1,0 +1,3 @@
+# splashes.txt (Go5.FORTUNEWHEEL) — splash picture pool: one DIRECT image link per line (# = note).
+# One is picked at random each time the app opens (never the same twice in a row).
+# While there is NO link here, the splash (and the background behind every page) is a solid dark-blue colour.
