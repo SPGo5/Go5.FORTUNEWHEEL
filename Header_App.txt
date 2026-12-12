@@ -5,7 +5,7 @@
 # Format:   name | text      One line each. # = note. Keep the  |  . Logo = a DIRECT image link.
 # If a line is wrong or missing the page uses the built-in text, nothing breaks.
 name | Fortune Wheel
-logo | https://i.postimg.cc/rmmC2Gj5/2-cats-yin-yang-glow-green-linear-255-200.png
+logo |https://i.postimg.cc/xTXrYrdq/2-cats-yin-yang-no-glow-with-tsutsuji.png
 sub | 福引 Fukubiki
 # Optional: logo size. 1 = standard (fills the header). 0.5 = half. Delete the line to go back to standard. Allowed: more than 0 and up to 1.5.
 # logo-scale | 1
