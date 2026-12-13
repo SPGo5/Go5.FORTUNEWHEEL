@@ -162,12 +162,7 @@
   <div class="sp-header" data-name="Fortune Wheel FUKUBIKI" data-logo="https://i.postimg.cc/rmmC2Gj5/2-cats-yin-yang-glow-green-linear-255-200.png" data-sub="道德經 · Tao Te Ching"></div>
   <div class="sp-blocks">
     <div class="sp-block">
-      <div class="sp-hint">Choose your source of randomness</div>
-      <div class="sp-choice-row" id="fw-rng-row">
-        <button class="sp-btn sp-choice sp-choice--tile is-on" type="button" id="rng-anu" onclick="selectRNG('anu')"><span style="font-size:22px;">⚛️</span><span>Quantum</span><span class="fw-desc">ANU vacuum</span></button>
-        <button class="sp-btn sp-choice sp-choice--tile" type="button" id="rng-atm" onclick="selectRNG('atm')"><span style="font-size:22px;">🌩</span><span>Atm.</span><span class="fw-desc">Atmospheric noise</span></button>
-        <button class="sp-btn sp-choice sp-choice--tile" type="button" id="rng-crypto" onclick="selectRNG('crypto')"><span style="font-size:22px;">🔐</span><span>Crypto</span><span class="fw-desc">Hardware entropy</span></button>
-      </div>
+      <div id="fw-rng"></div>
       <div class="sp-status fw-rng-status" id="rngSt"></div>
     </div>
     <div class="sp-block">
@@ -197,19 +192,6 @@
     </div>
   </div>
   <div class="sp-footer" data-stat="visits_fw"></div>
-</div>
-
-<!-- ANU unavailable: a choice is required, so this pop-up has no X and does not close by tapping outside -->
-<div class="sp-pop" id="anuPop">
-  <div class="sp-pop-card light-box sp-oracle-card">
-    <div class="sp-pop-title sp-status">⚛ ANU Quantum RNG unavailable</div>
-    <div class="sp-pop-text sp-status">The Australian National University quantum server could not be reached. Please choose your source of randomness to continue:</div>
-    <div class="fw-pop-choices">
-      <button class="sp-btn fw-small-btn" type="button" onclick="resolveANU('atm')">🌩 Atmospheric · Random.org</button>
-      <span class="sp-hint">Recommended</span>
-      <button class="sp-btn fw-small-btn" type="button" onclick="resolveANU('crypto')">🔒 Browser crypto</button>
-    </div>
-  </div>
 </div>
 
 <div id="fw-busy" class="sp-busy"><div class="sp-busy-text" id="fw-busy-text">Working</div></div>
@@ -485,73 +467,12 @@ document.addEventListener('touchend', e => {
   if (dx > 0 && document.getElementById('screen-fw-chapter').classList.contains('active')) fwGoBack();
 }, { passive: true });
 
-// ── RNG ────────────────────────────────────────────────────────────
-let selRNG = 'anu', anuRes = null;
-
-function selectRNG(m) {
-  selRNG = m;
-  document.querySelectorAll('#fw-rng-row .sp-choice').forEach(c => c.classList.remove('is-on'));
-  document.getElementById('rng-' + m).classList.add('is-on');
-  const labels = { anu: '⚛️ Quantum (ANU) selected', atm: '🌩 Atmospheric selected', crypto: '🔐 Crypto selected' };
-  document.getElementById('rngSt').textContent = labels[m] || '';
-}
-
-function resolveANU(c) {
-  document.getElementById('anuPop').style.display = 'none';
-  selectRNG(c);
-  if (anuRes) { anuRes(c); anuRes = null; }
-}
-
-function showANUPop() { return new Promise(r => { anuRes = r; document.getElementById('anuPop').style.display = 'flex'; }); }
-
-async function r81ANU() {
-  const r = await fetch('https://qrng.anu.edu.au/API/jsonI.php?length=1&type=uint8', { signal: AbortSignal.timeout(5000) });
-  const d = await r.json();
-  if (!d.success) throw 0;
-  return (d.data[0] % 81) + 1;
-}
-async function r81ATM() {
-  const r = await fetch('https://www.random.org/integers/?num=1&min=1&max=81&col=1&base=10&format=plain&rnd=new', { signal: AbortSignal.timeout(6000) });
-  if (!r.ok) throw 0;
-  const n = parseInt((await r.text()).trim());
-  if (isNaN(n)) throw 0;
-  return n;
-}
-function r81Crypto() {
-  const a = new Uint32Array(1);
-  crypto.getRandomValues(a);
-  return (a[0] % 81) + 1;
-}
-
+// ── RNG: the picker, the ANU counting, the notices and the wording are all the shared SPGo.random (Go5.SHARED, texts in randomness.txt) ──
 async function getRand() {
   const st = document.getElementById('rngSt');
-  if (selRNG === 'anu') {
-    try {
-      st.textContent = '⚛ Querying ANU…';
-      const n = await r81ANU();
-      st.textContent = '⚛ ANU Quantum RNG';
-      return { n, src: '⚛ ANU Quantum RNG (Australian National University)' };
-    } catch {
-      st.textContent = '⚛ ANU unavailable…';
-      const c = await showANUPop();
-      if (c === 'atm') { try { const n = await r81ATM(); return { n, src: '🌩 Atmospheric RNG via Random.org' }; } catch {} }
-      return { n: r81Crypto(), src: '🔒 Browser Web Crypto API' };
-    }
-  } else if (selRNG === 'atm') {
-    try {
-      st.textContent = '🌩 Sampling noise…';
-      const n = await r81ATM();
-      st.textContent = '🌩 Atmospheric RNG';
-      return { n, src: '🌩 Atmospheric RNG via Random.org' };
-    } catch {
-      return { n: r81Crypto(), src: '🔒 Browser Crypto (ATM fallback)' };
-    }
-  } else {
-    st.textContent = '🔒 Generating entropy…';
-    const n = r81Crypto();
-    st.textContent = '🔒 Browser Crypto';
-    return { n, src: '🔒 Browser Web Crypto API' };
-  }
+  const r = await SPGo.random.draw(81, 1, { onStatus: function (t) { st.textContent = t; } });
+  st.textContent = SPGo.random.label(r.source);
+  return { n: r.values[0], src: SPGo.random.source(r.source) };
 }
 
 // ── Wheel canvas ───────────────────────────────────────────────────
@@ -601,7 +522,13 @@ async function spinWheel() {
   spinning = true;
   const hub = document.querySelector('.hub');
   if (hub) { hub.style.animationPlayState = 'paused'; hub.style.cursor = 'wait'; }
-  const { n: ch, src } = await getRand();
+  let ch, src;
+  try { ({ n: ch, src } = await getRand()); }
+  catch (e) {                                              // the person cancelled the problem pop-up
+    document.getElementById('rngSt').textContent = ''; spinning = false;
+    if (hub) { hub.style.animationPlayState = ''; hub.style.cursor = 'pointer'; }
+    return;
+  }
   lastNum = ch; lastSrc = src;
   const delta = -Math.PI / 2 - ((ch - 1) * ARC + ARC / 2) + (6 + Math.floor(Math.random() * 4)) * 2 * Math.PI;
   const dur = 5000, st = performance.now(), sr = curRot;
@@ -674,6 +601,7 @@ function fwStart() {
 
   SPGo.splash({ list: 'splashes.txt', key: 'fw_last_splash', splash: 'fw-splash-bg' });   // empty splashes.txt = solid colour
   SPGo.footer();
+  SPGo.random.mount(document.getElementById('fw-rng'));
   SPGo.header();
   fwLoadTxt().then(function () { const dl = document.getElementById('fw-ddj-link'); if (dl) { if (FW_LINKS['ddj-site']) dl.href = FW_LINKS['ddj-site']; else dl.style.display = 'none'; } });
   checkOAuthReturn();
