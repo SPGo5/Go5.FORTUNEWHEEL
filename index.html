@@ -55,7 +55,7 @@
 /* Fortune Wheel-specific parts (everything else is shared) */
 .fw-main-btn { padding: 12px 28px; font-family: 'Cinzel', serif; font-size: 13px; letter-spacing: 0.1em; text-decoration: none; text-align: center; margin: 0 auto; }
 .fw-small-btn { padding: 12px 10px; font-family: 'Cinzel', serif; font-size: 11px; letter-spacing: 0.08em; width: 100%; text-align: center; }
-.fw-desc { font-family: 'Crimson Pro', serif; font-size: 11px; font-style: italic; letter-spacing: 0; opacity: 0.8; }
+.fw-desc { font-family: 'Crimson Pro', serif; font-size: 11px; font-style: normal; letter-spacing: 0; opacity: 0.8; }
 .fw-rng-status { min-height: 26px; }
 .wheel-wrapper { position: relative; margin-top: 18px; width: 100%; max-width: 420px; aspect-ratio: 1 / 1; overflow: visible; }
 .wheel-wrapper::before { content: ''; position: absolute; inset: -9px; border-radius: 50%; background: conic-gradient(#CBFFC0 0deg, #8FD9A0 45deg, #CBFFC0 90deg, #8FD9A0 135deg, #CBFFC0 180deg, #8FD9A0 225deg, #CBFFC0 270deg, #8FD9A0 315deg, #CBFFC0 360deg); }
@@ -112,7 +112,7 @@
       </div>
       <button id="ppu-fit-btn" onclick="ppuFitObject()" style="width:100%; padding:10px; background:rgba(204,255,0,0.12); border:1px solid rgba(204,255,0,0.5); color:#ccff00; border-radius:8px; font-family:'Cinzel',serif; font-size:12px; letter-spacing:0.1em; cursor:pointer;">⊡ Fit object inside circle</button>
       <button onclick="ppuUpload()" id="ppu-upload-btn" style="width:100%; padding:14px; background:#00BFFF; color:#000073; font-family:'Cinzel',serif; font-size:13px; font-weight:700; border:none; border-radius:10px; cursor:pointer; letter-spacing:0.1em;">Save & Upload</button>
-      <div id="ppu-status" style="font-family:'Crimson Pro',serif; font-size:13px; color:rgba(255,255,255,0.7); font-style:italic; text-align:center; min-height:20px;"></div>
+      <div id="ppu-status" style="font-family:'Crimson Pro',serif; font-size:13px; color:rgba(255,255,255,0.7); font-style: normal; text-align:center; min-height:20px;"></div>
     </div>
     <button onclick="closePpuModal()" style="background:none; border:none; color:rgba(255,255,255,0.4); font-family:'Cinzel',serif; font-size:11px; cursor:pointer; letter-spacing:0.1em;">✕ Cancel</button>
   </div>
