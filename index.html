@@ -381,11 +381,7 @@ function getTimeGreeting() { const h = new Date().getHours(); return h<12?'Good 
 function fwIsApp() { if (document.fullscreenElement || document.webkitFullscreenElement) return false; return !!((window.matchMedia && window.matchMedia('(display-mode: fullscreen), (display-mode: standalone), (display-mode: minimal-ui)').matches) || navigator.standalone); }
 function fwFsOK() { const d = document; return !fwIsApp() && !!(d.fullscreenEnabled || d.webkitFullscreenEnabled); }
 function fwFsOn() { const d = document; return !!(d.fullscreenElement || d.webkitFullscreenElement); }
-function fwFsEnter() {
-  if (!fwFsOK() || fwFsOn()) return;
-  const e = document.documentElement;
-  try { const p = (e.requestFullscreen || e.webkitRequestFullscreen).call(e); if (p && p.catch) p.catch(function () {}); } catch (x) {}
-}
+function fwFsEnter() { SPGo.fsAuto(); }   // automatic full screen: phones only (shared rule)
 function fwEnter() {
   fwFsEnter();
   // the splash / login entry is REPLACED by home (not stacked), so back from home never shows the splash again
